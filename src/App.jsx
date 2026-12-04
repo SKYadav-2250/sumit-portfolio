@@ -1,40 +1,57 @@
-import React from 'react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Skills from './components/Skills';
-import Projects from './components/Projects';
-import Experience from './components/Experience';
-import Terminal from './components/Terminal';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
+import { useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import Header from "./components/layout/Header";
+import Footer from "./components/layout/Footer";
+import Home from "./pages/Home";
+import CaseStudy from "./pages/CaseStudy";
+import NotFound from "./pages/NotFound";
 
-function App() {
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      const timeout = window.setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 80);
+
+      return () => window.clearTimeout(timeout);
+    }
+
+    window.scrollTo(0, 0);
+    return undefined;
+  }, [pathname, hash]);
+
+  return null;
+}
+
+export default function App() {
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-cyan-500/20 selection:text-cyan-300 relative overflow-x-hidden">
-      {/* Ambient background glows */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[450px] bg-cyan-600/10 rounded-full blur-[160px] pointer-events-none -z-10" />
-      <div className="fixed top-1/3 -right-40 w-[600px] h-[600px] bg-violet-600/10 rounded-full blur-[170px] pointer-events-none -z-10" />
-      <div className="fixed bottom-1/4 -left-40 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[170px] pointer-events-none -z-10" />
+    <div className="flex min-h-screen flex-col overflow-x-clip">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-canvas"
+      >
+        Skip to content
+      </a>
 
-      {/* Floating capsule navigation */}
-      <Navbar />
+      <ScrollManager />
+      <Header />
 
-      {/* Main page content sections */}
-      <main className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Terminal />
-        <Contact />
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/work" element={<Home />} />
+          <Route path="/work/:slug" element={<CaseStudy />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
 
-      {/* Dynamic tech footer */}
       <Footer />
     </div>
   );
 }
-
-export default App;
